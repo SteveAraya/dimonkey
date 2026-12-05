@@ -232,305 +232,340 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
 }
 
-/* ---- Hero Monkey: mascota colgada de la barra ---- */
-/* Vive dentro del header: cuelga del borde de la barra, al lado del nombre */
+/* ---- Tití: la mascota, en su columpio colgado de la barra ---- */
+/* Vive dentro del header: el contenedor arranca en el borde de abajo de la barra y mide
+   lo que las cuerdas; Tití va sentado en el asiento (que es parte del dibujo), al fondo.
+   El largo de las cuerdas lo ajusta js/main.js (--rope-fit) para que el columpio quede
+   siempre a la misma distancia de la etiqueta del hero. Al bajar se sube a la barra. */
 .hero-monkey {
+  --w: clamp(118px, 10.5vw, 148px);                   /* ancho de Tití */
+  --rope: var(--rope-fit, calc(var(--w) * 1.1));      /* de la barra al asiento */
+  --cx: 178px;                                        /* su centro, al lado del nombre */
   position: absolute;
-  /* Las manos quedan justo sobre la linea del header */
-  top: calc(var(--header-height) - 8px);
-  left: 116px;
+  top: 100%;
+  left: calc(var(--cx) - var(--w) / 2);
   z-index: 2;
-  width: clamp(92px, 9vw, 124px);
+  width: var(--w);
+  height: var(--rope);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: width var(--transition-slow), top var(--transition-slow), left var(--transition-slow);
+  transition: width 0.55s var(--x-ease), height 0.55s var(--x-ease), left 0.55s var(--x-ease);
 }
 
-/* Arriba del todo el header es transparente, asi que le damos una rama
-   de la que agarrarse; al bajar se agarra de la barra real. */
-.monkey-branch {
+/* El tramo de barra del que cuelga: arriba de todo el header es transparente y sin él las
+   cuerdas colgarían del aire. Al bajar aparece la barra de verdad y este tramo se va. */
+.titi-bar {
   position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 190%;
+  top: 0;
+  left: -14%;
+  right: -14%;
   height: 3px;
-  transform: translateX(-50%);
   border-radius: 3px;
-  background: linear-gradient(90deg, transparent, rgba(123, 47, 255, 0.85) 25%, rgba(0, 229, 255, 0.9) 50%, rgba(255, 107, 53, 0.7) 75%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(123, 47, 255, 0.85) 22%, rgba(0, 229, 255, 0.95) 50%, rgba(123, 47, 255, 0.85) 78%, transparent);
   box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
   pointer-events: none;
-  transition: opacity var(--transition-base);
-  animation: monkey-branch-flex 4.5s ease-in-out infinite;
+  transition: opacity 0.3s ease;
 }
 
-/* Cede apenas con el peso del mono, al ritmo del balanceo */
-@keyframes monkey-branch-flex {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(1.5px); }
-}
-
-.header.scrolled .monkey-branch,
-.hero-monkey.is-perched .monkey-branch {
+.header.scrolled .titi-bar,
+.hero-monkey.is-perched .titi-bar {
   opacity: 0;
 }
 
-/* Al bajar se hace chiquito y se sienta en la barra, solo mirando */
-.hero-monkey.is-perched .monkey-body {
-  animation: none;
-}
-
-.hero-monkey.is-perched {
-  top: calc(var(--header-height) - 47px);
-  /* Sentado se corre a la derecha para no taparle la "y" al nombre */
-  left: 162px;
-  width: 55px;
-}
-
-.monkey,
-.monkey-sit {
-  overflow: visible;
-  transition: opacity 0.35s ease, transform var(--transition-base);
-}
-
-.monkey-sit {
+/* Se hamaca desde la barra, que se queda quieta */
+.titi-swing {
   position: absolute;
   inset: 0;
+  transform-origin: 50% 0;
+  animation: titi-swing 4.6s ease-in-out infinite;
+}
+
+@keyframes titi-swing {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+/* Las cuerdas pasan por detrás de Tití, que las agarra (x 70 y 170 del dibujo, ver js/titi.js),
+   y se atan a la barra con un nudo de luz */
+.titi-rope {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.85), rgba(154, 126, 224, 0.75) 40%, rgba(0, 229, 255, 0.85));
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.25);
+  transition: opacity 0.3s ease;
+}
+
+.titi-rope::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #B8F6FF;
+  box-shadow: 0 0 8px 2px rgba(0, 229, 255, 0.6);
+}
+
+.titi-rope-l { left: 27.68%; }
+.titi-rope-r { left: 72.32%; }
+
+/* El asiento es la línea y = 214 del dibujo: a .8214 del ancho desde arriba del SVG */
+.titi {
+  position: absolute;
+  left: 0;
+  top: calc(100% - var(--w) * 0.8214);
   width: 100%;
-  opacity: 0;
-  transform: translateY(10px) scale(0.85);
-  pointer-events: none;
-}
-
-.hero-monkey.is-perched .monkey {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.9);
-}
-
-.hero-monkey.is-perched .monkey-sit {
-  opacity: 1;
-  transform: none;
-  animation: monkey-sit-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes monkey-sit-in {
-  0% { transform: translateY(26px) scale(0.6); opacity: 0; }
-  100% { transform: none; opacity: 1; }
-}
-
-/* Respira mientras mira */
-.hero-monkey.is-perched .monkey-sit-body {
-  animation: monkey-breathe 3.4s ease-in-out infinite;
-  transform-origin: 100px 160px;
-}
-
-@keyframes monkey-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.02, 0.98); }
-}
-
-.monkey {
-  width: 100%;
+  height: auto;
   display: block;
-  /* Al saludar el brazo se sale del viewBox: sin esto se corta */
   overflow: visible;
-  filter: drop-shadow(0 14px 34px rgba(123, 47, 255, 0.35));
-  transform: rotate(var(--monkey-tilt, 0deg));
-  transform-origin: 50% 10%;
-  transition: transform var(--transition-base);
+  filter: drop-shadow(0 12px 28px rgba(123, 47, 255, 0.35));
+  transition: top 0.55s var(--x-ease);
 }
 
-/* Se mece colgado de la rama, que se queda quieta */
-.monkey-body {
-  transform-origin: 120px 20px;
-  animation: monkey-swing 4.5s ease-in-out infinite;
+.titi .seat,
+.titi .ropes {
+  transition: opacity 0.3s ease;
 }
 
-@keyframes monkey-swing {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
-}
-
-.monkey-arm {
-  transform-box: fill-box;
-  transform-origin: 50% 6%;
-  animation: monkey-arms 4.5s ease-in-out infinite;
-}
-
-.monkey-arm-right {
-  animation-delay: 0.3s;
-}
-
-@keyframes monkey-arms {
-  0%, 100% { transform: rotate(3deg); }
-  50% { transform: rotate(-3deg); }
-}
-
-/* Las caras del poligono respiran en desfase para que la cabeza no se vea plana */
-.facet {
-  opacity: var(--facet-o, 0.06);
-  animation: monkey-facet 5s ease-in-out infinite;
-}
-
-.facet:nth-child(2n) { animation-delay: 0.8s; }
-.facet:nth-child(3n) { animation-delay: 1.6s; }
-
-@keyframes monkey-facet {
-  0%, 100% { opacity: var(--facet-o, 0.06); }
-  50% { opacity: calc(var(--facet-o, 0.06) * 1.8); }
-}
-
-/* Parpadeo */
-.monkey-eye {
-  /* Sin transform-box, el 50% se mide desde el centro del SVG y el ojo
-     se desplaza al cerrarse en vez de cerrarse en su lugar. */
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: monkey-blink 7s ease-in-out infinite;
-}
-
-/* El mono sentado parpadea en su propio tiempo */
-.monkey-sit .monkey-eye {
-  animation-duration: 5.5s;
-  animation-delay: 1.2s;
-}
-
-@keyframes monkey-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96.5% { transform: scaleY(0.1); }
-}
-
-/* Estados: se activan desde el JS al tocar el mono */
-.monkey-tongue,
-.eye-wink {
-  opacity: 0;
+/* El globito: se presenta al saludar y dice frases cortas. Va a su derecha, a la altura de la
+   cara (la cabeza está a .5 del ancho por encima del asiento) y no se hamaca. */
+.titi-bubble {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: calc(var(--rope) - var(--w) * 0.5);
+  z-index: 1;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(22, 16, 44, 0.92);
+  border: 1px solid rgba(154, 126, 224, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 18px rgba(123, 47, 255, 0.18);
+  color: #fff;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.85);
+  transform-origin: 0 50%;
+  transition: opacity 0.2s ease, transform 0.35s var(--x-spring);
 }
 
-.hero-monkey.is-tongue .monkey-tongue {
+/* La colita apunta a Tití */
+.titi-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  background: inherit;
+  border-left: 1px solid rgba(154, 126, 224, 0.45);
+  border-bottom: 1px solid rgba(154, 126, 224, 0.45);
+  transform: rotate(45deg);
+}
+
+.titi-bubble.on {
   opacity: 1;
-  animation: monkey-tongue 0.5s ease-out;
+  transform: translateY(-50%) scale(1);
 }
 
-@keyframes monkey-tongue {
-  0% { transform: scaleY(0.2); }
-  60% { transform: scaleY(1.15); }
-  100% { transform: scaleY(1); }
+.titi-bubble code {
+  font-family: ui-monospace, Menlo, monospace;
+  color: #00E5FF;
 }
 
-.monkey-tongue {
-  transform-origin: 120px 198px;
-}
-
-.hero-monkey.is-wink .eye-wink {
-  opacity: 1;
-}
-
-.hero-monkey.is-wink .monkey-eye-right .eye-open,
-.hero-monkey.is-wink .monkey-eye-right .pupil {
+.hero-monkey.is-perched .titi-bubble {
   opacity: 0;
 }
 
-/* Se tapa los ojos con sus propias manos y despues espia */
-.hero-monkey.is-shy .monkey-arm-left {
-  animation: monkey-shy-left 1.7s ease-in-out;
+/* Al bajar se hace chiquito y se sienta en la barra, con las manos en la falda */
+.hero-monkey.is-perched {
+  --w: 56px;
+  --rope: 0px;
+  /* Sentado se corre a la derecha para no taparle la "y" al nombre */
+  --cx: 190px;
 }
 
-.hero-monkey.is-shy .monkey-arm-right {
-  animation: monkey-shy-right 1.7s ease-in-out;
-}
-
-@keyframes monkey-shy-left {
-  0% { transform: none; }
-  20%, 58% { transform: translate(22px, -26px); }
-  70%, 88% { transform: translate(22px, -8px); }
-  100% { transform: none; }
-}
-
-@keyframes monkey-shy-right {
-  0% { transform: none; }
-  20%, 88% { transform: translate(-22px, -26px); }
-  100% { transform: none; }
-}
-
-.hero-monkey.is-shy .monkey-eye {
+.hero-monkey.is-perched .titi-swing {
   animation: none;
 }
 
-/* Saluda levantando la mano y agitandola */
-.hero-monkey.is-waving .monkey-arm-right {
-  animation: monkey-wave 2.2s ease-in-out;
-  transform-origin: 50% 6%;
+.hero-monkey.is-perched .titi-rope,
+.hero-monkey.is-perched .titi .seat,
+.hero-monkey.is-perched .titi .ropes {
+  opacity: 0;
 }
 
-@keyframes monkey-wave {
-  0% { transform: rotate(0deg); }
-  16% { transform: rotate(-42deg); }
-  30% { transform: rotate(-24deg); }
-  44% { transform: rotate(-46deg); }
-  58% { transform: rotate(-26deg); }
-  72% { transform: rotate(-44deg); }
-  88% { transform: rotate(-8deg); }
-  100% { transform: rotate(0deg); }
-}
+/* ---- La vida de Tití: los brazos no van acá, son de goma y los mueve un resorte en js/titi.js ---- */
+.titi .all, .titi .headg, .titi .footL, .titi .footR, .titi .earL, .titi .earR, .titi .tail, .titi .breathe { transform-box: view-box; }
+.titi .breathe { transform-origin: 120px 226px; animation: ti-breathe 3.8s ease-in-out infinite; }
+@keyframes ti-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 0.985); } }
+.titi .all { transform-origin: 120px 226px; }
+.titi .headg { transform-origin: 120px 160px; transition: transform 0.6s var(--x-ease); }
+.titi .tail { transform-origin: 148px 210px; animation: ti-tail 4.4s ease-in-out infinite; }
+@keyframes ti-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+.titi .tip { animation: ti-tip 2.6s ease-in-out infinite; }
+@keyframes ti-tip { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.titi .eyes { transform-box: fill-box; transform-origin: center; transition: transform 0.07s; }
+.titi.blink .eyes { transform: scaleY(0.08); }
+.titi .pup { transition: transform 0.35s var(--x-ease); }
+.titi .footL { transform-origin: 104px 224px; }
+.titi .footR { transform-origin: 136px 224px; }
+.titi .earL { transform-origin: 43px 107px; }
+.titi .earR { transform-origin: 197px 107px; }
+.titi .earL, .titi .earR { transition: transform 0.5s var(--x-spring); }
+.titi .bob { animation: ti-bob 3.2s ease-in-out infinite; }
+.titi .bob2 { animation-delay: -1.6s; }
+@keyframes ti-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.titi .spark, .titi .conf, .titi .idea { opacity: 0; transform-box: fill-box; transform-origin: center; }
 
-.hero-monkey.is-waving .monkey-head {
-  animation: monkey-wave-head 2.2s ease-in-out;
-  transform-origin: 120px 180px;
-}
+/* Las llaves se abren solas cada tanto */
+.titi.wiggle .earL { transform: translateX(-5px); }
+.titi.wiggle .earR { transform: translateX(5px); }
 
-@keyframes monkey-wave-head {
-  0%, 100% { transform: rotate(0deg); }
-  30% { transform: rotate(-5deg); }
-  60% { transform: rotate(4deg); }
-}
+/* Saludar: se prepara, levanta el brazo y saluda */
+.titi.g-wave .all { animation: ti-wave-body 2.6s var(--x-ease); }
+@keyframes ti-wave-body { 0% { transform: none; } 8% { transform: translateY(2px) scale(1.04, 0.95); } 20% { transform: translateY(-5px) scale(0.97, 1.04); } 32%, 100% { transform: none; } }
+.titi.g-wave .headg { animation: ti-wave-head 2.6s ease-in-out; }
+@keyframes ti-wave-head { 0%, 100% { transform: none; } 20%, 78% { transform: rotate(8deg); } 48% { transform: rotate(5deg); } }
+.titi.g-wave .footL { animation: ti-step 2.6s var(--x-spring); }
+@keyframes ti-step { 0%, 26%, 100% { transform: none; } 10% { transform: translateY(-6px) rotate(14deg); } 18% { transform: translateY(1px) scale(1.08, 0.9); } }
+.titi.g-wave .earL { animation: ti-hop-l 2.6s var(--x-spring); }
+.titi.g-wave .earR { animation: ti-hop-r 2.6s var(--x-spring) 0.06s; }
+@keyframes ti-hop-l { 0%, 100% { transform: none; } 18% { transform: translateY(-6px) rotate(-8deg); } 30% { transform: translateY(1px) rotate(2deg); } 40% { transform: none; } }
+@keyframes ti-hop-r { 0%, 100% { transform: none; } 18% { transform: translateY(-6px) rotate(8deg); } 30% { transform: translateY(1px) rotate(-2deg); } 40% { transform: none; } }
+.titi.g-wave .tail { animation: ti-tail-wag 2.6s ease-in-out; }
+@keyframes ti-tail-wag { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-14deg); } 40%, 80% { transform: rotate(6deg); } }
 
-/* Las pupilas siguen el cursor */
-.pupil {
-  transform: translate(var(--eye-x, 0px), var(--eye-y, 0px));
-  transition: transform 0.18s ease-out;
-}
+/* Festejar: se agacha, salta con los brazos arriba, patalea y llueve código */
+.titi.g-party .all { animation: ti-jump 2.4s var(--x-ease); }
+@keyframes ti-jump { 0% { transform: none; } 12% { transform: translateY(4px) scale(1.09, 0.89); } 26% { transform: translateY(-34px) scale(0.93, 1.09); } 40% { transform: translateY(-38px) scale(1, 1); } 52% { transform: translateY(2px) scale(1.11, 0.88); } 62% { transform: translateY(-12px) scale(0.97, 1.03); } 72% { transform: translateY(1px) scale(1.04, 0.96); } 82%, 100% { transform: none; } }
+.titi.g-party .footL { animation: ti-kick-l 2.4s var(--x-ease); }
+.titi.g-party .footR { animation: ti-kick-r 2.4s var(--x-ease); }
+@keyframes ti-kick-l { 0%, 72%, 100% { transform: none; } 12% { transform: scale(1.12, 0.84); } 26% { transform: translateY(5px) rotate(16deg); } 40% { transform: translateY(5px) rotate(-6deg); } 52% { transform: scale(1.16, 0.8); } }
+@keyframes ti-kick-r { 0%, 72%, 100% { transform: none; } 12% { transform: scale(1.12, 0.84); } 26% { transform: translateY(5px) rotate(-16deg); } 40% { transform: translateY(5px) rotate(6deg); } 52% { transform: scale(1.16, 0.8); } }
+.titi.g-party .earL { animation: ti-fly-l 2.4s var(--x-spring); }
+.titi.g-party .earR { animation: ti-fly-r 2.4s var(--x-spring); }
+@keyframes ti-fly-l { 0%, 100% { transform: none; } 12% { transform: translateY(5px); } 28% { transform: translate(-12px, -10px) rotate(-16deg); } 52% { transform: translate(2px, 5px) rotate(4deg); } 64% { transform: none; } }
+@keyframes ti-fly-r { 0%, 100% { transform: none; } 12% { transform: translateY(5px); } 28% { transform: translate(12px, -10px) rotate(16deg); } 52% { transform: translate(-2px, 5px) rotate(-4deg); } 64% { transform: none; } }
+.titi.g-party .tail { animation: ti-tail-whip 2.4s ease-in-out; }
+@keyframes ti-tail-whip { 0%, 100% { transform: none; } 26% { transform: rotate(-24deg); } 52% { transform: rotate(10deg); } 70% { transform: rotate(-6deg); } }
+.titi.g-party .conf { animation: ti-conf 1.7s cubic-bezier(0.15, 0.75, 0.3, 1) 0.58s; }
+@keyframes ti-conf { 0% { opacity: 0; transform: translate(0, 0) scale(0.3); } 12% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); } }
+.titi.g-party .spark { animation: ti-spark 1.6s ease-out 0.6s; }
+@keyframes ti-spark { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.4) translateY(-14px); } }
+
+/* ¡Idea!: mano al mentón, las llaves se abren… y se cierran de golpe con la lamparita */
+.titi.g-idea .headg { animation: ti-idea-head 4.4s var(--x-ease); }
+@keyframes ti-idea-head { 0%, 100% { transform: none; } 10%, 54% { transform: rotate(7deg) translateY(-1px); } 59% { transform: rotate(-3deg) translateY(-4px); } 68%, 88% { transform: rotate(-4deg); } }
+.titi.g-idea .earL { animation: ti-open-l 4.4s var(--x-spring); }
+.titi.g-idea .earR { animation: ti-open-r 4.4s var(--x-spring); }
+@keyframes ti-open-l { 0%, 100% { transform: none; } 14%, 54% { transform: translateX(-10px); } 58% { transform: translateX(4px) scale(1.08); } 64% { transform: none; } }
+@keyframes ti-open-r { 0%, 100% { transform: none; } 14%, 54% { transform: translateX(10px); } 58% { transform: translateX(-4px) scale(1.08); } 64% { transform: none; } }
+.titi.g-idea .all { animation: ti-idea-hop 4.4s var(--x-ease); }
+@keyframes ti-idea-hop { 0%, 55%, 100% { transform: none; } 59% { transform: translateY(-12px) scale(0.96, 1.05); } 65% { transform: translateY(1px) scale(1.05, 0.95); } 72% { transform: none; } }
+.titi.g-idea .footL { animation: ti-idea-foot 4.4s var(--x-spring); }
+.titi.g-idea .footR { animation: ti-idea-foot 4.4s var(--x-spring) 0.05s; }
+@keyframes ti-idea-foot { 0%, 55%, 72%, 100% { transform: none; } 59% { transform: translateY(3px) scale(0.92, 1.06); } 65% { transform: scale(1.14, 0.84); } }
+.titi.g-idea .idea { animation: ti-bulb 4.4s var(--x-spring); }
+@keyframes ti-bulb { 0%, 55% { opacity: 0; transform: scale(0.3) translateY(8px); } 61% { opacity: 1; transform: scale(1.25); } 68%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.8) translateY(-6px); } }
+
+/* Sorpresa: saltito, brazos abiertos, pies en el aire y las llaves saltan */
+.titi.g-surprise .all { animation: ti-startle 2.6s var(--x-ease); }
+@keyframes ti-startle { 0% { transform: none; } 6% { transform: translateY(2px) scale(1.05, 0.95); } 14% { transform: translateY(-15px) scale(0.93, 1.09); } 26% { transform: translateY(0) scale(1.04, 0.96); } 34%, 100% { transform: none; } }
+.titi.g-surprise .footL { animation: ti-lift-l 2.6s var(--x-spring); }
+.titi.g-surprise .footR { animation: ti-lift-r 2.6s var(--x-spring); }
+@keyframes ti-lift-l { 0%, 30%, 100% { transform: none; } 14% { transform: translateY(3px) rotate(18deg); } }
+@keyframes ti-lift-r { 0%, 30%, 100% { transform: none; } 14% { transform: translateY(3px) rotate(-18deg); } }
+.titi.g-surprise .earL { animation: ti-pop-l 2.6s var(--x-spring); }
+.titi.g-surprise .earR { animation: ti-pop-r 2.6s var(--x-spring); }
+@keyframes ti-pop-l { 0%, 100% { transform: none; } 14% { transform: translate(-13px, -5px) rotate(-18deg) scale(1.12); } 30%, 55% { transform: translate(-8px, -2px) rotate(-9deg); } 72% { transform: none; } }
+@keyframes ti-pop-r { 0%, 100% { transform: none; } 14% { transform: translate(13px, -5px) rotate(18deg) scale(1.12); } 30%, 55% { transform: translate(8px, -2px) rotate(9deg); } 72% { transform: none; } }
+.titi.g-surprise .tail { animation: ti-tail-up 2.6s var(--x-spring); }
+@keyframes ti-tail-up { 0%, 100% { transform: none; } 14%, 55% { transform: rotate(-20deg); } 72% { transform: none; } }
+
+/* Cosquillas: se ríe, se abraza la panza, se sacude y patalea */
+.titi.g-tickle .all { animation: ti-giggle 1.8s ease-in-out; }
+@keyframes ti-giggle { 0% { transform: none; } 8% { transform: scale(1.08, 0.9); } 16% { transform: rotate(-5deg); } 24% { transform: rotate(5deg); } 32% { transform: rotate(-5deg); } 40% { transform: rotate(5deg); } 48% { transform: rotate(-4deg); } 56% { transform: rotate(4deg); } 64% { transform: rotate(-2deg); } 76% { transform: rotate(1deg); } 100% { transform: none; } }
+.titi.g-tickle .footL { animation: ti-pata-l 1.8s ease-in-out; }
+.titi.g-tickle .footR { animation: ti-pata-r 1.8s ease-in-out; }
+@keyframes ti-pata-l { 0%, 32%, 64%, 100% { transform: none; } 16%, 48% { transform: translateY(-5px) rotate(16deg); } }
+@keyframes ti-pata-r { 0%, 16%, 48%, 80%, 100% { transform: none; } 32%, 64% { transform: translateY(-5px) rotate(-16deg); } }
+.titi.g-tickle .earL { animation: ti-shake-l 1.8s ease-in-out; }
+.titi.g-tickle .earR { animation: ti-shake-r 1.8s ease-in-out; }
+@keyframes ti-shake-l { 0%, 100% { transform: none; } 16%, 32%, 48% { transform: rotate(-12deg); } 24%, 40%, 56% { transform: rotate(6deg); } }
+@keyframes ti-shake-r { 0%, 100% { transform: none; } 16%, 32%, 48% { transform: rotate(12deg); } 24%, 40%, 56% { transform: rotate(-6deg); } }
+.titi.g-tickle .tail { animation: ti-tail-whip 1.8s ease-in-out; }
 
 @media (max-width: 900px) {
-  /* En pantallas angostas el menu ocupa el lado del nombre */
+  /* En pantallas angostas el menú ocupa el lado del nombre */
   .hero-monkey {
+    --w: 110px;
     left: auto;
-    right: 22px;
-    width: 68px;
+    right: 14px;
   }
 
-
-
-
-  .monkey-branch {
-    width: 128%;
-    top: 5px;
+  /* En la barra del celular no hay lugar sin estorbar: al bajar, el columpio sube y Tití
+     se mete en la barra (lo de arriba del borde se recorta); al volver arriba, baja de nuevo. */
+  .hero-monkey {
+    clip-path: inset(0 -100vw -80px -100vw);
+    transition: visibility 0s;
   }
 
-  /* En la barra del celular no hay lugar sin estorbar: al bajar se va.
-     El mono sentado no existe aca, para que no alcance a asomarse. */
-  .monkey-sit {
-    display: none;
+  .titi-swing {
+    transition: translate 0.5s var(--x-ease);
+  }
+
+  /* Acá Tití va a la derecha: el globito sale a su izquierda */
+  .titi-bubble {
+    left: auto;
+    right: calc(100% + 6px);
+    font-size: 14px;
+    transform-origin: 100% 50%;
+  }
+
+  .titi-bubble::before {
+    left: auto;
+    right: -6px;
+    border-left: 0;
+    border-bottom: 0;
+    border-right: 1px solid rgba(154, 126, 224, 0.45);
+    border-top: 1px solid rgba(154, 126, 224, 0.45);
   }
 
   .hero-monkey.is-perched {
-    opacity: 0;
+    --w: 110px;
+    --rope: var(--rope-fit, calc(var(--w) * 1.1));
     visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s;
+    transition: visibility 0s 0.5s;
   }
 
+  .hero-monkey.is-perched .titi-swing {
+    animation: titi-swing 4.6s ease-in-out infinite;
+    translate: 0 calc(-1 * var(--rope) - 24px);
+  }
+
+  .hero-monkey.is-perched .titi-rope,
+  .hero-monkey.is-perched .titi .seat,
+  .hero-monkey.is-perched .titi .ropes {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .monkey-body,
-  .monkey-branch,
-  .monkey-arm,
-  .monkey-eye,
-  .facet,
-  .hero-monkey.is-waving .monkey-head,
-  .hero-monkey.is-waving .monkey-arm-right,
-  .hero-monkey.is-perched .monkey-sit,
-  .hero-monkey.is-perched .monkey-sit-body {
-    animation: none;
+  .hero-monkey,
+  .hero-monkey * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

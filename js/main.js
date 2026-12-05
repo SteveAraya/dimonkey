@@ -21,7 +21,8 @@
       'skip': 'Skip to products',
       'nav.home': 'Home', 'nav.products': 'Products', 'nav.how': 'How we work', 'nav.team': 'Team', 'nav.contact': 'Contact',
       'nav.cta': 'Get in touch', 'nav.menu': 'Open menu', 'nav.menuClose': 'Close menu',
-      'lang.aria': 'Change language', 'monkey.aria': 'The DiMonkey monkey, hanging upside down',
+      'lang.aria': 'Change language', 'monkey.aria': 'Tití, the DiMonkey monkey, on a swing',
+      'titi.hi': 'Hi, I’m Tití!', 'titi.tickle': 'Hehe, that tickles!', 'titi.idea': 'Got it! <code>{ idea }</code>', 'titi.party': 'Let’s ship it!',
       'pause.stop': 'Pause animations', 'pause.play': 'Play animations',
       'hero.badge': 'The next unicorn is being built',
       'hero.t1': 'Building solutions', 'hero.t2': 'that matter',
@@ -98,7 +99,8 @@
       'skip': 'Saltar a los productos',
       'nav.home': 'Inicio', 'nav.products': 'Productos', 'nav.how': 'Cómo trabajamos', 'nav.team': 'Equipo', 'nav.contact': 'Contacto',
       'nav.cta': 'Escribinos', 'nav.menu': 'Abrir el menú', 'nav.menuClose': 'Cerrar el menú',
-      'lang.aria': 'Cambiar idioma', 'monkey.aria': 'El mono de DiMonkey, colgado de cabeza',
+      'lang.aria': 'Cambiar idioma', 'monkey.aria': 'Tití, el mono de DiMonkey, en su columpio',
+      'titi.hi': '¡Hola, soy Tití!', 'titi.tickle': '¡Jiji, cosquillas!', 'titi.idea': '¡Ya sé! <code>{ idea }</code>', 'titi.party': '¡A lanzarlo!',
       'pause.stop': 'Pausar animaciones', 'pause.play': 'Reanudar animaciones',
       'hero.badge': 'El próximo unicornio se está construyendo',
       'hero.t1': 'Construyendo soluciones', 'hero.t2': 'que importan',
@@ -185,6 +187,7 @@
   try { var sp = localStorage.getItem('dimonkey-pause'); if (sp === '1') paused = true; else if (sp === '0') paused = false; } catch (e) { /* sin almacenamiento */ }
   var pauseBtn = $('#pauseBtn'), pauseTxt = $('#pauseTxt');
   var onPause = [];
+  var onLang = [];
   function setPaused(v, save) {
     paused = v;
     root.classList.toggle('x-paused', v);
@@ -545,56 +548,67 @@
   })();
 
   /* =========================
-     EL MONO DEL HEADER (igual que antes)
+     TITÍ, LA MASCOTA DEL HEADER (lo dibuja y lo anima js/titi.js)
      ========================= */
-  (function initHeroMonkey() {
-    var monkey = $('#heroMonkey');
-    if (!monkey) return;
-    var svg = $('.monkey', monkey);
-    var STATES = ['is-wink', 'is-tongue', 'is-shy'];
-    var stateIndex = 0, taps = 0, tapTimer = null, stateTimer = null;
-    // Las pupilas (y un poco la cabeza) siguen el cursor
-    if (fine && !reduce) {
-      addEventListener('mousemove', function (e) {
-        var box = monkey.getBoundingClientRect();
-        var dx = (e.clientX - (box.left + box.width / 2)) / innerWidth;
-        var dy = (e.clientY - (box.top + box.height / 2)) / innerHeight;
-        monkey.style.setProperty('--eye-x', clamp(dx * 26, -5, 5).toFixed(2) + 'px');
-        monkey.style.setProperty('--eye-y', clamp(dy * 26, -5, 5).toFixed(2) + 'px');
-        svg.style.setProperty('--monkey-tilt', clamp(dx * 14, -6, 6).toFixed(2) + 'deg');
-      });
-    }
-    monkey.addEventListener('click', react);
-    // Al bajar, el mono se sube a la barra y se queda sentado
+  (function initTiti() {
+    var box = $('#heroMonkey');
+    if (!box || !window.Titi) return;
+    // Se presenta al saludar y dice una frase corta en algunos gestos (en el idioma elegido;
+    // sentado en la barra no habla: el globito taparía el menú)
     var perched = false;
+    var titi = window.Titi.mount($('.titi', box), {
+      reduce: reduce,
+      bubble: $('.titi-bubble', box),
+      line: function (k) { return perched ? null : t('titi.' + k); }
+    });
+    titi.setPaused(paused);
+    onPause.push(function (v) { titi.setPaused(v); });
+    // Sigue el cursor con los ojos y un poquito con la cabeza
+    if (fine && !reduce) addEventListener('pointermove', function (e) { titi.look(e.clientX, e.clientY); }, { passive: true });
+    // Al bajar se sube a la barra y se queda sentado. En el celular no hay lugar: el columpio
+    // sube y se esconde en la barra (agarrado de las cuerdas), y al volver arriba baja de nuevo.
+    var narrow = matchMedia('(max-width: 900px)');
+    // Las cuerdas miden lo justo para que el columpio quede siempre a la misma distancia de la
+    // etiqueta del hero, en cualquier ancho y alto de pantalla (y en los dos idiomas).
+    var pill = $('.x-hero .x-pill'), header = $('#header'), lastW = box.offsetWidth;
+    function fitRope() {
+      if (!pill) return;
+      if (!perched) lastW = box.offsetWidth;
+      var y = 0, el = pill;
+      while (el) { y += el.offsetTop; el = el.offsetParent; }
+      // 0.069 del ancho: lo que los pies cuelgan por debajo del asiento
+      var rope = y - header.offsetHeight - lastW * 0.069 - 24;
+      box.style.setProperty('--rope-fit', Math.round(clamp(rope, lastW * 0.95, 320)) + 'px');
+    }
+    fitRope();
+    onLang.push(fitRope);
+    var fitRaf = 0;
+    addEventListener('resize', function () { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitRope); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRope);
+    function perch() {
+      box.classList.toggle('is-perched', perched);
+      titi.setPerched(perched && !narrow.matches);
+      titi.setHidden(perched && narrow.matches);
+    }
     addEventListener('scroll', function () {
-      var shouldPerch = scrollY > 140;
-      if (shouldPerch === perched) return;
-      perched = shouldPerch;
-      monkey.classList.toggle('is-perched', perched);
+      var p = scrollY > 140;
+      if (p === perched) return;
+      perched = p;
+      perch();
     }, { passive: true });
-    function react() {
+    narrow.addEventListener('change', perch);
+    // Cada toque, un gesto distinto; cuatro toques seguidos, festeja
+    var CYCLE = ['tickle', 'surprise', 'idea'], i = 0, taps = 0, tapTimer = null;
+    box.addEventListener('click', function () {
+      if (paused || reduce) { titi.smile(); return; }
       taps++;
       clearTimeout(tapTimer);
       tapTimer = setTimeout(function () { taps = 0; }, 2500);
-      if (taps >= 4) { taps = 0; wave(); return; }
-      clearTimeout(stateTimer);
-      STATES.forEach(function (s) { monkey.classList.remove(s); });
-      void monkey.offsetWidth; // reinicia la animación del estado antes de volver a aplicarlo
-      var state = STATES[stateIndex % STATES.length];
-      stateIndex++;
-      monkey.classList.add(state);
-      stateTimer = setTimeout(function () { monkey.classList.remove(state); }, state === 'is-shy' ? 1700 : 1400);
-    }
-    function wave() {
-      STATES.forEach(function (s) { monkey.classList.remove(s); });
-      monkey.classList.remove('is-waving');
-      void monkey.offsetWidth;
-      monkey.classList.add('is-waving');
-      setTimeout(function () { monkey.classList.remove('is-waving'); }, 2200);
-    }
-    // Saluda solo una vez, al entrar (y no si las animaciones están en pausa)
-    if (!reduce && !paused) setTimeout(function () { if (!monkey.classList.contains('is-perched') && !paused) wave(); }, 1400);
+      if (taps >= 4) { taps = 0; titi.play('party'); return; }
+      if (!titi.busy()) titi.play(CYCLE[i++ % CYCLE.length]);
+    });
+    // Saluda una vez, al entrar (y no si las animaciones están en pausa)
+    setTimeout(function () { if (!perched && !paused) titi.play('wave'); }, 1400);
   })();
 
   /* =========================
@@ -623,6 +637,7 @@
     setCode();
     copyTxt.textContent = t(copyBtn.classList.contains('ok') ? 'cta.copied' : 'cta.copy');
     acts.forEach(function (a, k) { paint(k, curP[k], true); });
+    onLang.forEach(function (f) { f(); });
     if (save) { try { localStorage.setItem('dimonkey-lang', l); } catch (e) { /* ignorar */ } }
   }
   var langToggle = $('#langToggle');
