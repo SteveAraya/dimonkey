@@ -175,15 +175,16 @@
           <a href="#vision" class="x-btn x-btn--ghost" data-i18n="hero.btn2">How we work</a>
         </div>
       </div>
-      <!-- Los productos giran alrededor de la marca; el de adelante es el de la frase. -->
-      <div class="x-orbit" id="xOrbit" aria-hidden="true">
-        <span class="x-orb-ring r3"></span><span class="x-orb-ring r2"></span><span class="x-orb-ring r1"></span>
-        <div class="x-core" id="xCore"><svg class="x-mark" viewBox="0 0 100 100"><defs><linearGradient id="dmG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#7B2FFF"/><stop offset="1" stop-color="#25AEFF"/></linearGradient></defs><path fill="url(#dmG)" fill-rule="evenodd" d="M11.325714285714284 97.0V81.42285714285714H23.679999999999996V18.57714285714286H11.325714285714284V3.0H50.0Q68.9342857142857 3.0 78.80428571428571 12.60142857142857Q88.67428571428572 22.20285714285714 88.67428571428572 41.137142857142855V58.862857142857145Q88.67428571428572 77.79714285714286 78.80428571428571 87.39857142857143Q68.9342857142857 97.0 50.0 97.0ZM41.40571428571429 80.88571428571429H50.26857142857143Q61.011428571428574 80.88571428571429 65.98 75.24571428571429Q70.94857142857143 69.60571428571428 70.94857142857143 59.4V40.6Q70.94857142857143 30.260000000000005 65.98 24.68714285714286Q61.011428571428574 19.114285714285714 50.26857142857143 19.114285714285714H41.40571428571429Z"/></svg></div>
-        <button class="x-node" data-p="imhomi" tabindex="-1"><svg viewBox="0 0 100 100"><defs><linearGradient id="oIh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#4ECDC4"/><stop offset="1" stop-color="#22887C"/></linearGradient></defs><path fill="url(#oIh)" fill-rule="evenodd" d="M50 10.05 L97 52.35 L82.9 52.35 L82.9 89.95 L17.1 89.95 L17.1 52.35 L3 52.35 Z M39.43 89.95 L39.43 69.98 A10.58 10.58 0 0 1 60.58 69.98 L60.58 89.95 Z"/></svg></button>
-        <button class="x-node" data-p="nomi" tabindex="-1"><svg viewBox="0 0 100 100"><use href="#nomiMark"/></svg></button>
-        <button class="x-node" data-p="gogyms" tabindex="-1"><svg viewBox="11 9 98 62"><g fill="none" stroke-linecap="round" stroke-width="10"><path d="M46.51 14.4A26 26 0 1 0 68 40" stroke="#9B5DE5"/><path d="M73.49 65.6A26 26 0 1 0 52 40" stroke="#3DD6CB"/><path d="M42 40H78" stroke="#F53756"/></g></svg></button>
-        <button class="x-node" data-p="next" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2c.8 5.3 2.7 7.2 8 8-5.3.8-7.2 2.7-8 8-.8-5.3-2.7-7.2-8-8 5.3-.8 7.2-2.7 8-8z" fill="#5FE6FF"/><path d="M19 15c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" fill="#B79BFF"/></svg></button>
-        <p class="x-orb-label" id="xOrbLabel"></p>
+      <!-- Pantalla de bloqueo: cada producto avisa lo que hace por vos; el aviso nuevo cae arriba y empuja a los demás. -->
+      <div class="x-orbit x-ls" id="xOrbit" aria-hidden="true">
+        <p class="x-ls-time"></p>
+        <p class="x-ls-date"></p>
+        <div class="x-ls-stack">
+          <div class="x-ls-card" data-p="imhomi"><span class="x-ls-ic"><svg viewBox="0 0 100 100"><path fill="url(#oIh)" fill-rule="evenodd" d="M50 10.05 L97 52.35 L82.9 52.35 L82.9 89.95 L17.1 89.95 L17.1 52.35 L3 52.35 Z M39.43 89.95 L39.43 69.98 A10.58 10.58 0 0 1 60.58 69.98 L60.58 89.95 Z"/></svg></span><div class="x-ls-tx"><div class="x-ls-meta"><span>ImHomi</span><span class="x-ls-when"></span></div><b data-i18n="ls.imhomi.t">Viewing confirmed</b><p data-i18n="ls.imhomi.b">Tomorrow 10:00 · room in Escazú</p></div></div>
+          <div class="x-ls-card" data-p="nomi"><span class="x-ls-ic"><svg viewBox="0 0 100 100"><use href="#nomiMark"/></svg></span><div class="x-ls-tx"><div class="x-ls-meta"><span>Nomi</span><span class="x-ls-when"></span></div><b data-i18n="ls.nomi.t">Going-out budget</b><p class="x-ls-amt"></p></div></div>
+          <div class="x-ls-card" data-p="gogyms"><span class="x-ls-ic"><svg viewBox="11 9 98 62"><g fill="none" stroke-linecap="round" stroke-width="10"><path d="M46.51 14.4A26 26 0 1 0 68 40" stroke="#9B5DE5"/><path d="M73.49 65.6A26 26 0 1 0 52 40" stroke="#3DD6CB"/><path d="M42 40H78" stroke="#F53756"/></g></svg></span><div class="x-ls-tx"><div class="x-ls-meta"><span>Go-Gyms</span><span class="x-ls-when"></span></div><b data-i18n="ls.gogyms.t">Week done!</b><p data-i18n="ls.gogyms.b">4 of 4 days, across two gyms</p></div></div>
+          <div class="x-ls-card" data-p="next"><span class="x-ls-ic"><svg viewBox="0 0 24 24"><path d="M12 2c.8 5.3 2.7 7.2 8 8-5.3.8-7.2 2.7-8 8-.8-5.3-2.7-7.2-8-8 5.3-.8 7.2-2.7 8-8z" fill="#5FE6FF"/><path d="M19 15c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" fill="#B79BFF"/></svg></span><div class="x-ls-tx"><div class="x-ls-meta"><span>DiMonkey</span><span class="x-ls-when"></span></div><b data-i18n="ls.next.t">Something new is being built</b><p data-i18n="ls.next.b">We&#39;ll tell you when it&#39;s ready</p></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -191,6 +192,8 @@
   <!-- La marca de Nomi, igual que la pinta la app (NomiLogoMark), y degradados que se usan en varias partes. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
+      <linearGradient id="dmG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#7B2FFF"/><stop offset="1" stop-color="#25AEFF"/></linearGradient>
+      <linearGradient id="oIh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#4ECDC4"/><stop offset="1" stop-color="#22887C"/></linearGradient>
       <linearGradient id="nmTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F5C4"/><stop offset=".5" stop-color="#00D4AA"/><stop offset="1" stop-color="#00A882"/></linearGradient>
       <linearGradient id="nmNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00A882" stop-opacity=".65"/><stop offset="1" stop-color="#060D14" stop-opacity=".55"/></linearGradient>
       <linearGradient id="nmBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060D14" stop-opacity=".85"/><stop offset="1" stop-color="#060D14"/></linearGradient>

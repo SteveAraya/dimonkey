@@ -27,6 +27,9 @@
       'hero.badge': 'The next unicorn is being built',
       'hero.t1': 'Building solutions', 'hero.t2': 'that matter',
       'rot.pre': 'for',
+      'ls.when0': 'now', 'ls.when1': '1 min ago', 'ls.when2': '2 min ago',
+      'ls.imhomi.t': 'Viewing confirmed', 'ls.imhomi.b': 'Tomorrow 10:00 · room in Escazú', 'ls.nomi.t': 'Going-out budget', 'ls.nomi.b': '{n} left this month',
+      'ls.gogyms.t': 'Week done!', 'ls.gogyms.b': '4 of 4 days, across two gyms', 'ls.next.t': 'Something new is being built', 'ls.next.b': "We'll tell you when it's ready",
       'rot.imhomi': 'hassle-free renting', 'rot.nomi': 'clear finances', 'rot.gogyms': 'training at all your gyms', 'rot.next': 'whatever comes next',
       'rot.sr': 'hassle-free renting, clear finances, training at all your gyms and whatever comes next.',
       'hero.lead': "We're a Latin American startup that designs and builds digital products for real problems. We started in Costa Rica; our vision is global.",
@@ -105,6 +108,9 @@
       'hero.badge': 'El próximo unicornio se está construyendo',
       'hero.t1': 'Construyendo soluciones', 'hero.t2': 'que importan',
       'rot.pre': 'para',
+      'ls.when0': 'ahora', 'ls.when1': 'hace 1 min', 'ls.when2': 'hace 2 min',
+      'ls.imhomi.t': 'Visita confirmada', 'ls.imhomi.b': 'Mañana 10:00 · habitación en Escazú', 'ls.nomi.t': 'Presupuesto de salidas', 'ls.nomi.b': 'Te quedan {n} este mes',
+      'ls.gogyms.t': '¡Semana cumplida!', 'ls.gogyms.b': '4 de 4 días, en dos gyms', 'ls.next.t': 'Algo nuevo se está construyendo', 'ls.next.b': 'Te contamos cuando esté listo',
       'rot.imhomi': 'alquilar sin enredos', 'rot.nomi': 'tener tus finanzas claras', 'rot.gogyms': 'entrenar en todos tus gyms', 'rot.next': 'lo que sigue',
       'rot.sr': 'alquilar sin enredos, tener tus finanzas claras, entrenar en todos tus gyms y lo que sigue.',
       'hero.lead': 'Somos una startup latinoamericana que diseña y construye productos digitales para problemas reales. Empezamos en Costa Rica; la visión es global.',
@@ -225,13 +231,12 @@
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('x-on'); }); });
 
   /* =========================
-     FRASE QUE ROTA + ÓRBITA
+     FRASE QUE ROTA + AVISOS
      ========================= */
   var PRODS = ['imhomi', 'nomi', 'gogyms', 'next'];
-  var NAMES = { imhomi: 'ImHomi', nomi: 'Nomi', gogyms: 'Go-Gyms' };
   var words = $$('.x-word');
-  var orbit = $('#xOrbit'), nodes = $$('.x-node', orbit), label = $('#xOrbLabel'), core = $('#xCore');
-  var active = 0, steps = 0, phi = Math.PI / 2, phiT = Math.PI / 2, orbitHover = false, shown = -1;
+  var orbit = $('#xOrbit'), cards = $$('.x-ls-card', orbit), lsTime = $('.x-ls-time', orbit), lsDate = $('.x-ls-date', orbit);
+  var active = 0, orbitHover = false, shown = -1, order = [0, 3, 2, 1];
 
   function buildWords() {
     words.forEach(function (w) {
@@ -239,9 +244,25 @@
       Array.prototype.forEach.call(txt, function (c, i) { var s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c === ' ' ? ' ' : c; w.appendChild(s); });
     });
   }
-  function orbLabel(i) {
-    var k = PRODS[i];
-    label.innerHTML = '<b>' + (NAMES[k] || t('next.short')) + '</b> · ' + t('cat.' + k);
+  // Los avisos: el más nuevo arriba; los de antes, debajo y cada vez más tenues.
+  function stackNotes() {
+    order.forEach(function (i, k) {
+      var c = cards[i];
+      c.style.transform = 'translateY(calc(' + k + ' * (var(--h) + 10px))) scale(' + (1 - k * 0.05) + ')';
+      c.style.opacity = [1, 0.7, 0.4, 0][k]; c.style.zIndex = 10 - k;
+      $('.x-ls-when', c).textContent = k < 3 ? t('ls.when' + k) : '';
+    });
+  }
+  // La hora y la fecha son las de quien mira, como en su teléfono.
+  function clock() {
+    var d = new Date(), s = d.toLocaleDateString(lang === 'es' ? 'es-CR' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+    lsTime.textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
+    lsDate.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  setInterval(clock, 15000);
+  function lockLang() {
+    $('.x-ls-amt', orbit).textContent = t('ls.nomi.b').replace('{n}', money(18500));
+    clock(); stackNotes();
   }
   function showWord(i) {
     words.forEach(function (w, k) {
@@ -250,33 +271,20 @@
       else { w.classList.remove('on'); w.classList.remove('off'); }
     });
     shown = i;
-    label.style.opacity = 0;
-    setTimeout(function () { orbLabel(i); label.style.opacity = 1; }, 220);
   }
   function goTo(i) {
-    var fwd = (i - active + 4) % 4; if (fwd === 0) return;
-    steps += fwd; active = i; phiT = Math.PI / 2 - steps * Math.PI / 2; showWord(i);
-    if (!paused) { core.classList.add('hop'); setTimeout(function () { core.classList.remove('hop'); }, 420); }
+    if (i === active) return;
+    active = i; showWord(i);
+    order = [i].concat(order.filter(function (x) { return x !== i; }));
+    var c = cards[i];
+    if (!paused) { c.classList.add('snap'); c.style.transform = 'translateY(-45%) scale(.96)'; c.style.opacity = 0; void c.offsetWidth; c.classList.remove('snap'); }
+    stackNotes();
   }
   orbit.addEventListener('pointerenter', function () { orbitHover = true; });
   orbit.addEventListener('pointerleave', function () { orbitHover = false; });
-  nodes.forEach(function (n, i) { n.addEventListener('click', function () { goTo(i); jumpToProduct(i); }); });
+  orbit.addEventListener('click', function () { jumpToProduct(active); });
   var lastCycle = performance.now(), heroVisible = true;
   new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; }).observe($('.x-hero'));
-  var TILT = -14 * Math.PI / 180;
-  function placeOrbit() {
-    var w = orbit.clientWidth, RX = w * 0.42, RY = w * 0.28;
-    nodes.forEach(function (n, i) {
-      var a = phi + i * Math.PI / 2, x = Math.cos(a) * RX, y = Math.sin(a) * RY, d = (Math.sin(a) + 1) / 2;
-      var X = x * Math.cos(TILT) - y * Math.sin(TILT), Y = x * Math.sin(TILT) + y * Math.cos(TILT);
-      n.style.transform = 'translate(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px) scale(' + (0.58 + d * 0.52).toFixed(3) + ')';
-      n.style.zIndex = d > 0.5 ? 60 + Math.round(d * 10) : 10 + Math.round(d * 10);
-      n.style.opacity = (0.35 + d * 0.65).toFixed(2);
-      n.style.filter = d < 0.5 ? 'blur(' + ((0.5 - d) * 3).toFixed(1) + 'px)' : '';
-      n.classList.toggle('front', d > 0.96);
-    });
-  }
-
   /* =========================
      CIELO Y PISO: red de partículas arriba (con constelación junto al cursor), grilla abajo
      ========================= */
@@ -627,7 +635,7 @@
     $$('[data-i18n-href]').forEach(function (el) { el.setAttribute('href', t(el.getAttribute('data-i18n-href'))); });
     $$('.lang-option').forEach(function (o) { o.classList.toggle('active', o.getAttribute('data-lang') === l); });
     // Lo que se arma con JS.
-    buildWords(); var keep = shown; shown = -1; showWord(keep < 0 ? active : keep); orbLabel(active);
+    buildWords(); var keep = shown; shown = -1; showWord(keep < 0 ? active : keep); lockLang();
     buildManifesto(); onScroll();
     pauseTxt.textContent = t(paused ? 'pause.play' : 'pause.stop');
     navToggle.setAttribute('aria-label', t(navLinks.classList.contains('active') ? 'nav.menuClose' : 'nav.menu'));
@@ -696,8 +704,6 @@
     } else if (!pinned) {
       acts.forEach(function (a, k) { if (autoStart[k] != null) paint(k, 1); });
     }
-    phi += (phiT - phi) * (paused ? 1 : 0.07);
-    placeOrbit();
     requestAnimationFrame(frame);
   }
 

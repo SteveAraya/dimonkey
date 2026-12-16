@@ -983,28 +983,24 @@ a,button{cursor:pointer}
 .x-on .x-hero-copy > *:not(.x-h1){opacity:1;transform:none}
 .x-on .x-hero-copy > .x-rot{transition-delay:.35s}.x-on .x-hero-copy > .x-lead{transition-delay:.45s}.x-on .x-hero-copy > .x-ctas{transition-delay:.55s}
 
-/* Órbita: los productos giran alrededor de DiMonkey; el de adelante es el de la frase. */
-.x-orbit{position:relative;width:100%;max-width:540px;aspect-ratio:1;margin-inline:auto;opacity:0;transform:scale(.9);transition:opacity 1.2s var(--x-ease) .3s,transform 1.2s var(--x-ease) .3s}
+/* Pantalla de bloqueo: cada producto avisa lo que hace por vos; el aviso nuevo cae arriba y empuja a los demás. */
+.x-orbit{position:relative;width:100%;max-width:540px;aspect-ratio:1;margin-inline:auto;cursor:pointer;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.9);transition:opacity 1.2s var(--x-ease) .3s,transform 1.2s var(--x-ease) .3s}
 .x-on .x-orbit{opacity:1;transform:none}
-.x-orb-ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none}
-.x-orb-ring.r1{width:84%;height:56%;margin:-28% 0 0 -42%;border:1px solid rgba(255,255,255,.1);transform:rotate(-14deg)}
-.x-orb-ring.r2{width:70%;height:70%;margin:-35% 0 0 -35%;border:1px dashed rgba(123,47,255,.28);animation:xSpin 60s linear infinite;animation-play-state:var(--play)}
-.x-orb-ring.r3{width:42%;height:42%;margin:-21% 0 0 -21%;background:radial-gradient(circle,rgba(123,47,255,.35),transparent 70%)}
 @keyframes xSpin{to{transform:rotate(360deg)}}
-.x-core{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;margin:-10.5% 0 0 -10.5%;display:grid;place-items:center;z-index:50;transition:transform .5s var(--x-spring)}
-.x-core.hop{transform:translateY(-6px) scale(1.06)}
-.x-core::before{content:"";position:absolute;inset:-55%;border-radius:50%;background:radial-gradient(circle,rgba(123,47,255,.42),rgba(37,174,255,.12) 42%,transparent 68%);animation:xHalo 4.5s ease-in-out infinite alternate;animation-play-state:var(--play);pointer-events:none}
-@keyframes xHalo{from{opacity:.7;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
-.x-mark{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px rgba(123,47,255,.55)) drop-shadow(0 0 40px rgba(37,174,255,.25));animation:xFloat 6s ease-in-out infinite;animation-play-state:var(--play)}
-@keyframes xFloat{50%{transform:translateY(-4%)}}
 @keyframes xAng{to{--ang:360deg}}
-.x-node{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;margin:-8% 0 0 -8%;display:grid;place-items:center;border-radius:28%;border:1px solid rgba(255,255,255,.12);background:rgba(18,18,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);will-change:transform;transition:box-shadow .5s,border-color .5s;padding:0}
-.x-node svg{width:58%;height:58%}
-.x-node.front{border-color:var(--nc);box-shadow:0 0 0 1px var(--nc),0 18px 50px -10px var(--nc)}
-.x-node[data-p="imhomi"]{--nc:rgba(78,205,196,.6)}.x-node[data-p="nomi"]{--nc:rgba(0,212,170,.6)}.x-node[data-p="gogyms"]{--nc:rgba(155,93,229,.7)}.x-node[data-p="next"]{--nc:rgba(0,229,255,.5)}
-.x-node[data-p="next"]{border-style:dashed}
-.x-orb-label{position:absolute;left:0;right:0;bottom:2%;text-align:center;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--x-muted);transition:opacity .4s}
-.x-orb-label b{color:#fff;font-weight:600;letter-spacing:.08em}
+.x-ls-time{margin:0;font-size:clamp(56px,19cqw,104px);font-weight:300;letter-spacing:-.04em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(123,47,255,.35)}
+.x-ls-date{margin:8px 0 0;font-size:clamp(13px,3cqw,16px);color:rgba(255,255,255,.75)}
+.x-ls-stack{--h:clamp(62px,14.5cqw,78px);position:relative;width:min(100%,440px);height:calc(var(--h) * 3 + 20px);margin-top:clamp(18px,6cqw,34px)}
+.x-ls-card{position:absolute;left:0;right:0;top:0;height:var(--h);display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:18px;background:rgba(30,30,44,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px -20px rgba(0,0,0,.8);transform-origin:50% 0;opacity:0;transition:transform .8s var(--x-ease),opacity .6s;will-change:transform}
+.x-ls-card.snap{transition:none}
+.x-ls-ic{flex:none;width:calc(var(--h) - 24px);aspect-ratio:1;display:grid;place-items:center;border-radius:28%;background:rgba(10,10,16,.8);border:1px solid rgba(255,255,255,.1)}
+.x-ls-ic svg{width:62%;height:62%}
+.x-ls-card[data-p="next"] .x-ls-ic{border-style:dashed}
+.x-ls-tx{flex:1;min-width:0;text-align:left}
+.x-ls-meta{display:flex;justify-content:space-between;gap:8px;font-size:clamp(9.5px,2cqw,11px);letter-spacing:.08em;text-transform:uppercase;color:var(--x-muted)}
+.x-ls-tx b{display:block;margin-top:2px;font-size:clamp(12.5px,2.9cqw,15.5px);font-weight:600;color:#fff}
+.x-ls-tx p{margin:1px 0 0;font-size:clamp(11.5px,2.6cqw,14px);color:rgba(255,255,255,.72)}
+.x-ls-tx b,.x-ls-tx p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- Franja ---------- */
 .x-band{position:relative;z-index:2;margin-top:-30px;transform:rotate(-2.2deg);background:linear-gradient(90deg,rgba(123,47,255,.1),rgba(16,14,30,.94) 30%,rgba(16,14,30,.94) 70%,rgba(0,229,255,.08));padding:18px 0;overflow:hidden;box-shadow:0 30px 80px -34px rgba(123,47,255,.55)}
