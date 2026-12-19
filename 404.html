@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found · DiMonkey</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A0A0F">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=bafa49fbc4bb">
+  <!-- Lo único propio de esta página: centrar el contenido sobre el mismo brillo del hero -->
+  <style>
+    .x-404{position:relative;min-height:100svh;display:grid;place-items:center;padding:calc(var(--header-height) + 40px) 0 80px;text-align:center;overflow:hidden;isolation:isolate}
+    .x-404::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 45% at 18% 20%,rgba(123,47,255,.22),transparent 70%),radial-gradient(40% 40% at 85% 35%,rgba(0,229,255,.12),transparent 70%)}
+    .x-404 .x-sub{margin-inline:auto}
+    .x-404 .x-ctas{justify-content:center}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav container">
+      <a href="/" class="logo">DiMonkey</a>
+    </nav>
+  </header>
+  <main class="x-404">
+    <div class="container">
+      <p class="x-label">Error 404</p>
+      <h1 class="x-title">Page not found<br><span class="gradient-text" lang="es">Página no encontrada</span></h1>
+      <p class="x-sub">The link may be broken or the page may have moved. <span lang="es">Puede que el enlace esté roto o que la página se haya movido.</span></p>
+      <div class="x-ctas">
+        <a href="/" class="x-btn x-btn--main">Go to the home page <span class="x-arr" aria-hidden="true">→</span></a>
+        <a href="/es/" class="x-btn x-btn--ghost" lang="es">Ir al inicio</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

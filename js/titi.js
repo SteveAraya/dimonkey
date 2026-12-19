@@ -8,7 +8,7 @@
   /* ---------- Colores (Noche) ---------- */
   const C = { fur: ['#6a4bc0', '#3a2a78', '#1f1640'], rim: '#9a7ee0', arm: '#3b2c6b', mask: ['#F6F2FF', '#D9CFF5'], muz: '#2A1F4E', belly: '#E6DDFF' };
   const INK = '#120C24';
-  const U = 'ti'; // prefijo de los id del SVG (hay un solo Tití por página)
+  let U = 'ti'; // prefijo de los id del SVG: cada Tití de la página lleva el suyo (opts.id)
   const n2 = v => +v.toFixed(2);
   const clamp01 = v => Math.max(0, Math.min(1, v));
 
@@ -231,7 +231,8 @@
 
   function mount(svg, opts = {}) {
     const RM = !!opts.reduce;
-    svg.innerHTML = draw();
+    const ID = opts.id || 'ti';
+    U = ID; svg.innerHTML = draw();
     svg.classList.add('titi');
     const $ = s => svg.querySelector(s);
     const mEls = { line: $('.mline'), fill: $('.mfill'), clip: $('.mcp'), tg: $('.mtg') };
@@ -316,7 +317,7 @@
     function setFace(e) {
       if (e === faceNow) return;
       faceNow = e;
-      faceEl.innerHTML = faceInner(FACE[e]);
+      U = ID; faceEl.innerHTML = faceInner(FACE[e]);
       if (pupNow) faceEl.querySelectorAll('.pup').forEach(p => { p.style.transform = pupNow; });
       mouth.goal = FACE[e].mouth;
       kick();
@@ -345,7 +346,8 @@
       headEl.style.transform = '';
       setFace('base'); setPose('base');
     }
-    function play(g) {
+    /* line: otra frase para el gesto (la clave que se le pasa a opts.line) */
+    function play(g, line) {
       const G = GESTURES[g];
       if (!G || paused || RM) return false;
       stop(); hush();
@@ -355,17 +357,20 @@
       for (const [t, a] of G.keys) timers.push(setTimeout(() => {
         if (a.f) setFace(a.f);
         if (a.a) setPose(a.a);
-        if (a.say) say(a.say);
+        if (a.say) say(line || a.say);
       }, t * G.dur));
+      // Una frase para un gesto que no habla: la dice al principio.
+      if (line && !G.keys.some(k => k[1].say)) timers.push(setTimeout(() => say(line), .12 * G.dur));
       timers.push(setTimeout(stop, G.dur));
       kick();
       return true;
     }
     /* En pausa (o con movimiento reducido) no se mueve: al tocarlo solo cambia la cara, sin animación */
-    function smile() {
+    function smile(e, ms) {
+      if (gesture) return;
       timers.forEach(clearTimeout); timers = [];
-      setFace(pick(['sonrisa', 'tierno', 'feliz']));
-      timers.push(setTimeout(() => setFace('base'), 1600));
+      setFace(e || pick(['sonrisa', 'tierno', 'feliz']));
+      if (ms !== 0) timers.push(setTimeout(() => setFace('base'), ms || 1600));
     }
 
     /* ---------- Vida sola: parpadea, mueve las llaves y mira alrededor si nadie mueve el mouse ---------- */
@@ -413,6 +418,7 @@
       smile,
       look,
       busy: () => gesture !== null,
+      hush,
       setPaused(v) { paused = v; if (v) { stop(); hush(); } kick(); },
       setPerched(v) { basePose = v ? 'rest' : 'hold'; if (v) hush(); kick(); },
       setHidden(v) { hidden = v; if (!v) kick(); },

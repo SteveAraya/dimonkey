@@ -1,0 +1,10 @@
+#!/bin/sh
+# Antes de cada commit: que las URL de CSS y JS tengan la versión de su contenido, que es/index.html
+# esté generado y que la CSP tenga el hash de los scripts en línea (todo lo hace tools/gen_es.py).
+# Para usarlo, copiarlo a .git/hooks/pre-commit y darle permiso de ejecución
+# (el hook global de git, después de gitleaks, llama al de cada repo).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! python3 tools/gen_es.py --check; then
+  echo "pre-commit: correr python3 tools/gen_es.py y volver a agregar los archivos que cambie." >&2
+  exit 1
+fi

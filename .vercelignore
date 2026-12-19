@@ -1,0 +1,9 @@
+# Lo que está en el repo pero no es parte del sitio: no se publica.
+# Herramientas (generadores, fuentes TTF de origen)
+tools/
+# Lienzos y propuestas de diseño, y fotos originales (ya están en .gitignore; por si se suben con la CLI)
+conceptos/
+team/src/
+*.py
+.gitignore
+.DS_Store

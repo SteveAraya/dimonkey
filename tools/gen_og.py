@@ -28,9 +28,9 @@ BOLD = HERE / "SpaceGrotesk-Bold.ttf"
 MEDIUM = HERE / "SpaceGrotesk-Medium.ttf"
 
 WORDMARK = "DiMonkey"
-HEADLINE = "Building Solutions That Matter"
-SUB = ("Latin American startup building digital products that transform lives. "
-       "We started in Costa Rica — our vision is global.")
+HEADLINE = "We build big things that actually help"
+SUB = ("Products for renting, money and training, designed and coded "
+       "with care in Latin America. And whatever comes next.")
 DOMAIN = "dimonkey.com"
 
 TEXT = "#FFFFFF"
